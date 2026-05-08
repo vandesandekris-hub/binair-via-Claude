@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Binair tellen leerapp</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f8f8f6;color:#1a1a18;min-height:100vh;padding:16px}
+:root{
+  --bg-primary:#ffffff;--bg-secondary:#f1efe8;--bg-info:#e6f1fb;
+  --text-primary:#1a1a18;--text-secondary:#5f5e5a;--text-tertiary:#888780;
+  --text-info:#0c447c;--text-success:#27500a;--text-danger:#791f1f;
+  --border-light:rgba(0,0,0,0.12);--border-mid:rgba(0,0,0,0.22);
+  --green:#639922;--green-bg:#eaf3de;--green-border:#3b6d11;--green-text:#27500a;
+  --red-bg:#fcebeb;--red-border:#a32d2d;--red-text:#791f1f;
+  --blue-bg:#e6f1fb;--blue-border:#185fa5;--blue-text:#0c447c;
+  --amber-bg:#faeeda;--amber-text:#633806;
+  --radius-md:8px;--radius-lg:12px;
+}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.app{max-width:720px;margin:0 auto}
+h1{font-size:20px;font-weight:500;margin-bottom:4px;color:var(--text-primary)}
+.subtitle{font-size:13px;color:var(--text-secondary);margin-bottom:1.5rem}
+
+/* Login */
+.login-wrap{max-width:320px;margin:3rem auto;text-align:center;background:var(--bg-primary);border:0.5px solid var(--border-light);border-radius:var(--radius-lg);padding:2rem}
+.login-wrap .icon{font-size:40px;margin-bottom:12px;display:block}
+.login-wrap h2{font-size:16px;font-weight:500;margin-bottom:4px}
+.login-wrap p{font-size:13px;color:var(--text-secondary);margin-bottom:12px}
+input[type=text]{width:100%;padding:9px 12px;font-size:15px;border:0.5px solid var(--border-mid);border-radius:var(--radius-md);background:var(--bg-primary);color:var(--text-primary);font-family:inherit;margin-bottom:8px;text-align:center}
+input[type=text]:focus{outline:none;border-color:var(--blue-border);box-shadow:0 0 0 2px rgba(24,95,165,0.15)}
+.btn{padding:9px 20px;font-size:13px;font-family:inherit;cursor:pointer;border-radius:var(--radius-md);border:0.5px solid var(--border-mid);background:var(--bg-primary);color:var(--text-primary);transition:all .15s}
+.btn:hover{background:var(--bg-secondary)}
+.btn-primary{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue-text)}
+.btn-primary:hover{background:#d0e5f7}
+.btn-full{width:100%}
+
+/* Greeting */
+.greeting{font-size:13px;color:var(--text-secondary);text-align:right;margin-bottom:1rem;display:flex;justify-content:flex-end;align-items:center;gap:8px}
+.greeting strong{color:var(--text-primary)}
+.btn-small{padding:3px 10px;font-size:11px;border-radius:var(--radius-md);border:0.5px solid var(--border-light);background:transparent;cursor:pointer;color:var(--text-tertiary);font-family:inherit}
+.btn-small:hover{background:var(--bg-secondary)}
+
+/* Tabs */
+.tabs{display:flex;gap:0;margin-bottom:1.5rem;border-bottom:0.5px solid var(--border-light)}
+.tab{padding:9px 16px;font-size:13px;cursor:pointer;background:transparent;border:none;border-bottom:2px solid transparent;color:var(--text-secondary);font-family:inherit;transition:all .15s;margin-bottom:-1px}
+.tab.active{color:var(--text-primary);border-bottom-color:var(--text-primary);font-weight:500}
+.section{display:none}.section.active{display:block}
+
+/* Pill buttons */
+.pill-row{display:flex;gap:6px;justify-content:center;margin-bottom:1.25rem;flex-wrap:wrap}
+.pill{padding:6px 14px;font-size:12px;border-radius:20px;border:0.5px solid var(--border-light);background:transparent;cursor:pointer;color:var(--text-secondary);font-family:inherit;transition:all .15s}
+.pill.active{background:var(--bg-secondary);color:var(--text-primary);border-color:var(--border-mid);font-weight:500}
+
+/* Explorer */
+.bit-row{display:flex;gap:6px;justify-content:center;margin:1.25rem 0;flex-wrap:wrap}
+.bit-col{display:flex;flex-direction:column;align-items:center;gap:5px}
+.bit-power{font-size:11px;color:var(--text-tertiary);font-family:monospace}
+.bit-btn{width:48px;height:48px;border-radius:var(--radius-md);border:2px solid var(--border-mid);font-size:20px;font-weight:500;cursor:pointer;transition:all .15s;background:var(--bg-primary);color:var(--text-primary);font-family:monospace}
+.bit-btn.on{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue-text)}
+.bit-val{font-size:10px;color:var(--text-tertiary);font-family:monospace}
+.result-box{display:flex;gap:10px;justify-content:center;margin:1rem 0;flex-wrap:wrap}
+.result-card{background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 18px;text-align:center;min-width:90px}
+.result-card .rl{font-size:11px;color:var(--text-tertiary);margin-bottom:4px}
+.result-card .rv{font-size:22px;font-weight:500;color:var(--text-primary);font-family:monospace}
+.tip{font-size:11px;color:var(--text-tertiary);text-align:center;margin-top:0.5rem}
+
+/* Quiz */
+.mode-row{display:flex;gap:6px;justify-content:flex-end;margin-bottom:1rem;flex-wrap:wrap}
+.mode-btn{padding:5px 12px;font-size:12px;border-radius:var(--radius-md);border:0.5px solid var(--border-light);background:transparent;cursor:pointer;color:var(--text-secondary);font-family:inherit;transition:all .15s}
+.mode-btn.active{background:var(--bg-secondary);color:var(--text-primary);border-color:var(--border-mid);font-weight:500}
+.score-bar{display:flex;gap:8px;align-items:center;margin:0 0 1.25rem}
+.score-bar-wrap{flex:1;height:6px;background:var(--border-light);border-radius:3px;overflow:hidden}
+.score-bar-fill{height:100%;background:var(--green);border-radius:3px;transition:width .4s}
+.score-text{font-size:12px;color:var(--text-secondary);white-space:nowrap}
+.quiz-question{text-align:center;margin:0.75rem 0 1.25rem}
+.quiz-question .prompt{font-size:13px;color:var(--text-secondary);margin-bottom:8px}
+.quiz-question .number{font-size:36px;font-weight:500;color:var(--text-primary);font-family:monospace}
+.bits-display{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.bit-sq{width:28px;height:28px;border-radius:4px;border:1px solid var(--border-mid);font-size:14px;font-family:monospace;display:flex;align-items:center;justify-content:center;color:var(--text-primary);background:var(--bg-primary)}
+.bit-sq.on{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue-text)}
+.ans-row{display:flex;gap:8px;justify-content:center;margin-bottom:0.75rem;flex-wrap:wrap}
+.ans-btn{padding:10px 16px;border-radius:var(--radius-md);border:0.5px solid var(--border-light);font-size:14px;cursor:pointer;background:var(--bg-primary);color:var(--text-primary);font-family:monospace;transition:all .15s;min-width:64px}
+.ans-btn:hover{background:var(--bg-secondary)}
+.ans-btn.correct{background:var(--green-bg);border-color:var(--green-border);color:var(--green-text)}
+.ans-btn.wrong{background:var(--red-bg);border-color:var(--red-border);color:var(--red-text)}
+.feedback{text-align:center;font-size:13px;min-height:18px;margin-bottom:0.5rem;font-weight:500}
+.feedback.ok{color:var(--green-border)}.feedback.err{color:var(--red-border)}
+.hint-box{background:var(--bg-secondary);border-radius:var(--radius-md);padding:10px 14px;margin:0.5rem 0 0.75rem;font-size:12px;color:var(--text-secondary);line-height:1.8;display:none}
+.hint-box.show{display:block}
+.btn-row{display:flex;gap:8px;justify-content:center;margin-top:0.5rem}
+
+/* Ref */
+.ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:1rem}
+.ref-card{background:var(--bg-primary);border:0.5px solid var(--border-light);border-radius:var(--radius-md);padding:8px 12px;display:flex;justify-content:space-between;align-items:center}
+.ref-bin{font-family:monospace;font-size:13px;color:var(--text-primary)}
+.ref-dec{font-family:monospace;font-size:13px;color:var(--text-secondary)}
+
+/* Scoreboard */
+.board-wrap{background:var(--bg-primary);border:0.5px solid var(--border-light);border-radius:var(--radius-lg);overflow:hidden}
+.board-hdr{display:grid;grid-template-columns:1fr 60px 60px 80px;gap:4px;padding:8px 12px;font-size:11px;color:var(--text-tertiary);background:var(--bg-secondary);border-bottom:0.5px solid var(--border-light)}
+.board-row{display:grid;grid-template-columns:1fr 60px 60px 80px;gap:4px;padding:10px 12px;font-size:13px;align-items:center;border-bottom:0.5px solid var(--border-light)}
+.board-row:last-child{border-bottom:none}
+.board-name{font-weight:500;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board-num{color:var(--text-secondary);font-family:monospace;text-align:center}
+.pct-bar{height:5px;border-radius:3px;background:var(--bg-secondary);overflow:hidden;margin-top:3px}
+.pct-fill{height:100%;background:var(--green);border-radius:3px}
+.badge-diff{font-size:10px;padding:2px 7px;border-radius:20px;display:inline-block;margin-top:2px}
+.easy{background:var(--green-bg);color:var(--green-text)}
+.med{background:var(--amber-bg);color:var(--amber-text)}
+.hard{background:var(--red-bg);color:var(--red-text)}
+.empty-board{text-align:center;padding:2.5rem;color:var(--text-tertiary);font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Binair tellen</h1>
+  <p class="subtitle">Leer binaire getallen lezen en schrijven</p>
+
+  <div id="login-screen">
+    <div class="login-wrap">
+      <span class="icon">👤</span>
+      <h2>Wie ben jij?</h2>
+      <p>Voer je naam in om te starten</p>
+      <input type="text" id="name-input" placeholder="Voornaam…" maxlength="24" onkeydown="if(event.key==='Enter')startSession()">
+      <button class="btn btn-primary btn-full" onclick="startSession()">Starten →</button>
+    </div>
+  </div>
+
+  <div id="main-app" style="display:none">
+    <div class="greeting">
+      Hallo, <strong id="greeting-name"></strong>
+      <button class="btn-small" onclick="logout()">Wisselen</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('ontdek',this)">🔦 Ontdekken</button>
+      <button class="tab" onclick="showTab('quiz',this)">🎯 Quiz</button>
+      <button class="tab" onclick="showTab('ref',this)">📋 Tabel</button>
+      <button class="tab" onclick="showTab('board',this)">🏆 Scorebord</button>
+    </div>
+
+    <!-- ONTDEKKEN -->
+    <div id="tab-ontdek" class="section active">
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:1rem;text-align:center">Klik op een bit om hem aan of uit te zetten.</p>
+      <div class="pill-row">
+        <button class="pill active" onclick="setExpBits(4,this)">4 bits (0–15)</button>
+        <button class="pill" onclick="setExpBits(8,this)">8 bits (0–255)</button>
+      </div>
+      <div class="bit-row" id="explorer-bits"></div>
+      <div class="result-box">
+        <div class="result-card"><div class="rl">Binair</div><div class="rv" id="exp-bin">0000</div></div>
+        <div class="result-card"><div class="rl">Decimaal</div><div class="rv" id="exp-dec">0</div></div>
+        <div class="result-card"><div class="rl">Hexadecimaal</div><div class="rv" id="exp-hex">0x0</div></div>
+      </div>
+      <p class="tip">ℹ️ Elke bit is een macht van 2. Bits staan van hoog (links) naar laag (rechts).</p>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="tab-quiz" class="section">
+      <div class="mode-row">
+        <button class="mode-btn active" id="mode-b2d" onclick="setMode('b2d')">Binair → Decimaal</button>
+        <button class="mode-btn" id="mode-d2b" onclick="setMode('d2b')">Decimaal → Binair</button>
+      </div>
+      <div class="pill-row">
+        <button class="pill active" id="qd-easy" onclick="setDiff('easy',this)">Makkelijk (4 bits)</button>
+        <button class="pill" id="qd-med" onclick="setDiff('med',this)">Medium (6 bits)</button>
+        <button class="pill" id="qd-hard" onclick="setDiff('hard',this)">Moeilijk (8 bits)</button>
+      </div>
+      <div class="score-bar">
+        <span>⭐</span>
+        <div class="score-bar-wrap"><div class="score-bar-fill" id="score-fill" style="width:0%"></div></div>
+        <span class="score-text" id="score-text">0 / 0</span>
+      </div>
+      <div id="quiz-area"></div>
+    </div>
+
+    <!-- TABEL -->
+    <div id="tab-ref" class="section">
+      <div class="pill-row">
+        <button class="pill active" onclick="setRefRange(16,this)">0 – 15</button>
+        <button class="pill" onclick="setRefRange(64,this)">0 – 63</button>
+        <button class="pill" onclick="setRefRange(256,this)">0 – 255</button>
+      </div>
+      <div class="ref-grid" id="ref-grid"></div>
+    </div>
+
+    <!-- SCOREBORD -->
+    <div id="tab-board" class="section">
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:1rem;text-align:center">Resultaten van alle leerlingen in deze sessie</p>
+      <div class="board-wrap">
+        <div class="board-hdr"><span>Naam</span><span style="text-align:center">Juist</span><span style="text-align:center">Totaal</span><span style="text-align:center">Score</span></div>
+        <div id="board-rows"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const allStudents = {};
+let currentStudent = null;
+let expBits = 4;
+let expState = [];
+let quizMode = 'b2d';
+let quizDiff = 'easy';
+let quizLocked = false;
+let currentAnswer = 0;
+
+function getDiffBits(){return quizDiff==='easy'?4:quizDiff==='med'?6:8;}
+function getDiffMax(){return Math.pow(2,getDiffBits())-1;}
+
+function startSession(){
+  const name = document.getElementById('name-input').value.trim();
+  if(!name) return;
+  currentStudent = name;
+  if(!allStudents[name]) allStudents[name]={correct:0,total:0,diff:'easy'};
+  document.getElementById('greeting-name').textContent = name;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('main-app').style.display='block';
+  buildExplorer();
+  renderQuiz();
+  renderRef(16);
+}
+
+function logout(){
+  currentStudent = null;
+  document.getElementById('login-screen').style.display='block';
+  document.getElementById('main-app').style.display='none';
+  document.getElementById('name-input').value='';
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-ontdek').classList.add('active');
+  document.querySelector('.tab').classList.add('active');
+}
+
+function showTab(name, el){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+  if(name==='board') renderBoard();
+}
+
+function setExpBits(n, btn){
+  expBits = n;
+  document.querySelectorAll('#tab-ontdek .pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildExplorer();
+}
+
+function buildExplorer(){
+  expState = new Array(expBits).fill(0);
+  const row = document.getElementById('explorer-bits');
+  row.innerHTML = '';
+  for(let i=expBits-1;i>=0;i--){
+    const power = Math.pow(2,i);
+    const col = document.createElement('div');
+    col.className = 'bit-col';
+    col.innerHTML = `<span class="bit-power">2<sup>${i}</sup></span><button class="bit-btn" id="ebit-${i}" onclick="toggleBit(${i})">${expState[i]}</button><span class="bit-val">${power}</span>`;
+    row.appendChild(col);
+  }
+  updateExplorer();
+}
+
+function toggleBit(i){
+  expState[i] = expState[i] ? 0 : 1;
+  const btn = document.getElementById('ebit-'+i);
+  btn.textContent = expState[i];
+  btn.className = 'bit-btn' + (expState[i] ? ' on' : '');
+  updateExplorer();
+}
+
+function updateExplorer(){
+  let dec=0, bin='';
+  for(let i=expBits-1;i>=0;i--){dec+=expState[i]*Math.pow(2,i);bin+=expState[i];}
+  document.getElementById('exp-bin').textContent = bin;
+  document.getElementById('exp-dec').textContent = dec;
+  document.getElementById('exp-hex').textContent = '0x'+dec.toString(16).toUpperCase();
+}
+
+function setMode(m){
+  quizMode = m;
+  document.getElementById('mode-b2d').className='mode-btn'+(m==='b2d'?' active':'');
+  document.getElementById('mode-d2b').className='mode-btn'+(m==='d2b'?' active':'');
+  renderQuiz();
+}
+
+function setDiff(d, btn){
+  quizDiff = d;
+  document.querySelectorAll('#tab-quiz .pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(currentStudent) allStudents[currentStudent].diff = d;
+  renderQuiz();
+}
+
+function updateScore(){
+  if(!currentStudent) return;
+  const s = allStudents[currentStudent];
+  const pct = s.total===0 ? 0 : Math.round(s.correct/s.total*100);
+  document.getElementById('score-fill').style.width = pct+'%';
+  document.getElementById('score-text').textContent = s.correct+' / '+s.total+' ('+pct+'%)';
+}
+
+function toBin(n,bits){return n.toString(2).padStart(bits,'0');}
+
+function renderQuiz(){
+  if(!currentStudent) return;
+  quizLocked = false;
+  const bits = getDiffBits();
+  const max = getDiffMax();
+  const num = Math.floor(Math.random()*(max+1));
+  currentAnswer = num;
+  const bin = toBin(num,bits);
+  const wrongSet = new Set([num]);
+  while(wrongSet.size<4){wrongSet.add(Math.floor(Math.random()*(max+1)));}
+  const options = Array.from(wrongSet).sort(()=>Math.random()-.5);
+  updateScore();
+
+  let html = '';
+  if(quizMode==='b2d'){
+    html += `<div class="quiz-question"><div class="prompt">Welk decimaal getal stelt dit binaire getal voor?</div><div class="number">${bin}</div><div class="bits-display">`;
+    for(let i=0;i<bits;i++){const on=bin[i]==='1';html+=`<div class="bit-sq${on?' on':''}">${bin[i]}</div>`;}
+    html += `</div></div><div class="ans-row">`;
+    options.forEach(o=>{html+=`<button class="ans-btn" onclick="checkAnswer(this,${o},${num})">${o}</button>`;});
+  } else {
+    html += `<div class="quiz-question"><div class="prompt">Wat is de binaire schrijfwijze van dit getal?</div><div class="number">${num}</div></div><div class="ans-row">`;
+    options.forEach(o=>{html+=`<button class="ans-btn" onclick="checkAnswer(this,'${toBin(o,bits)}','${bin}')">${toBin(o,bits)}</button>`;});
+  }
+  html += `</div><div class="feedback" id="feedback"></div>`;
+  html += `<div class="hint-box" id="hint-box"></div>`;
+  html += `<div class="btn-row"><button class="btn" id="hint-btn" onclick="showHint(${num},'${bin}')">💡 Hint</button><button class="btn btn-primary" id="next-btn" onclick="renderQuiz()" style="display:none">Volgende →</button></div>`;
+  document.getElementById('quiz-area').innerHTML = html;
+}
+
+function showHint(num, bin){
+  const bits = getDiffBits();
+  let rows = '', total = 0;
+  for(let i=bits-1;i>=0;i--){
+    const b = parseInt(bin[bits-1-i]);
+    const val = b*Math.pow(2,i);
+    total += val;
+    rows += `<span style="margin-right:10px">${b} × 2<sup>${i}</sup> = ${val}</span>`;
+  }
+  const box = document.getElementById('hint-box');
+  box.innerHTML = `<strong>Berekening:</strong><br>${rows}<br>= <strong>${total}</strong>`;
+  box.classList.add('show');
+  document.getElementById('hint-btn').style.display='none';
+}
+
+function checkAnswer(btn, chosen, correct){
+  if(quizLocked) return;
+  quizLocked = true;
+  const s = allStudents[currentStudent];
+  s.total++;
+  const isCorrect = String(chosen)===String(correct);
+  const fb = document.getElementById('feedback');
+  if(isCorrect){
+    btn.classList.add('correct');
+    fb.textContent = '✓ Goed zo!';
+    fb.className = 'feedback ok';
+    s.correct++;
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent = '✗ Niet juist — het goede antwoord is '+correct;
+    fb.className = 'feedback err';
+    document.querySelectorAll('.ans-btn').forEach(b=>{
+      const bval = quizMode==='b2d' ? parseInt(b.textContent) : b.textContent;
+      if(String(bval)===String(correct)) b.classList.add('correct');
+    });
+    showHint(currentAnswer, toBin(currentAnswer, getDiffBits()));
+  }
+  updateScore();
+  document.getElementById('next-btn').style.display='inline-block';
+  document.getElementById('hint-btn').style.display='none';
+}
+
+function setRefRange(max, btn){
+  document.querySelectorAll('#tab-ref .pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderRef(max);
+}
+
+function renderRef(max){
+  const bits = max<=16?4:max<=64?6:8;
+  const grid = document.getElementById('ref-grid');
+  grid.innerHTML='';
+  for(let i=0;i<max;i++){
+    const card = document.createElement('div');
+    card.className='ref-card';
+    card.innerHTML=`<span class="ref-bin">${toBin(i,bits)}</span><span class="ref-dec">${i}</span>`;
+    grid.appendChild(card);
+  }
+}
+
+function renderBoard(){
+  const rows = document.getElementById('board-rows');
+  const entries = Object.entries(allStudents);
+  if(!entries.length){rows.innerHTML='<div class="empty-board">👥 Nog geen resultaten</div>';return;}
+  entries.sort((a,b)=>{
+    const pa=a[1].total?a[1].correct/a[1].total:0;
+    const pb=b[1].total?b[1].correct/b[1].total:0;
+    return pb-pa;
+  });
+  const medals=['🥇','🥈','🥉'];
+  rows.innerHTML=entries.map(([name,s],idx)=>{
+    const pct=s.total?Math.round(s.correct/s.total*100):0;
+    const medal=medals[idx]||'';
+    const diff=s.diff||'easy';
+    const badgelabel=diff==='easy'?'Makkelijk':diff==='med'?'Medium':'Moeilijk';
+    return `<div class="board-row">
+      <div><div class="board-name">${medal} ${name}</div><span class="badge-diff ${diff}">${badgelabel}</span></div>
+      <div class="board-num">${s.correct}</div>
+      <div class="board-num">${s.total}</div>
+      <div><div style="font-size:12px;font-family:monospace;color:var(--text-secondary);text-align:center">${pct}%</div><div class="pct-bar"><div class="pct-fill" style="width:${pct}%"></div></div></div>
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
